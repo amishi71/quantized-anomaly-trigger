@@ -1,0 +1,22 @@
+name: tests
+
+# Runs only the tests that need no TensorFlow / QKeras / hls4ml. The full suite (21 tests) needs the pinned
+# TensorFlow 2.13 stack and a C++ compiler; run it locally with `python -m pytest`.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  fast-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - run: pip install -r requirements-ci.txt
+      - run: python -m compileall -q src tests scripts
+      - run: python -m pytest -q tests/test_preprocessing.py tests/test_scores.py tests/test_score_seeds.py tests/test_seed_pool.py tests/test_paired.py

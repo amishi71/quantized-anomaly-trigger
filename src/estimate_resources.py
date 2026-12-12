@@ -52,18 +52,9 @@ def synth_row(hls_model) -> dict:
 
 
 def rule4ml_row(qmodel, hls_config: dict) -> dict:
-    """Mode B. UNVERIFIED: written from memory of the rule4ml README. Check the API for your
-    installed version; any failure here raises so you don't silently get empty numbers."""
-    try:
-        from rule4ml.models.estimators import MultiTaskPredictor
-
-        df = MultiTaskPredictor.get_default().predict(qmodel, hls_config)
-    except Exception as e:  # noqa: BLE001
-        raise RuntimeError(f"rule4ml call failed ({e}). Check its docs; use mode C meanwhile.") from e
-    flat = df.iloc[0].to_dict() if hasattr(df, "iloc") else dict(df)
-    find = lambda key: next((v for k, v in flat.items() if key in str(k).lower()), None)  # noqa: E731
-    return {"lut": find("lut"), "ff": find("ff"), "dsp": find("dsp"), "bram_18k": find("bram"),
-            "latency_best_cycles": find("cycle")}
+    """Mode B is not available inside this environment. rule4ml predicts from layer sizes only (no pruning, no per-layer
+    bit-widths) and has its own dependencies: use scripts/rule4ml_estimate.py in a separate environment."""
+    raise RuntimeError("Mode B (rule4ml) is not wired in here: run scripts/rule4ml_estimate.py in its own environment.")
 
 
 def main() -> None:
